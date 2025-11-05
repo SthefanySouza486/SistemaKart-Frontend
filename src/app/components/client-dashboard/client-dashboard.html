@@ -1,0 +1,150 @@
+<div class="space-y-4 md:space-y-6">
+    <div class="bg-gradient-to-r from-red-600 to-orange-500 text-white p-4 md:p-6 rounded-xl shadow-lg">
+      <h2 class="text-white text-lg md:text-xl font-bold">Bem-vindo, {{ authService.user()?.nome }}! 👋</h2>
+      <p class="text-orange-100 mt-1 text-sm md:text-base">🏎️ Gerencie seus agendamentos</p>
+    </div>
+  
+    @if (view() !== 'payment') {
+      <div class="grid w-full grid-cols-3 h-auto gap-2">
+        <button 
+          (click)="view.set('create')"
+          [class.bg-red-600]="view() === 'create'"
+          [class.text-white]="view() === 'create'"
+          [class.bg-white]="view() !== 'create'"
+          [class.text-gray-700]="view() !== 'create'"
+          [class.hover:bg-gray-50]="view() !== 'create'"
+          class="flex flex-col md:flex-row items-center justify-center gap-1 md:gap-2 py-3 md:py-2 rounded-lg shadow font-medium"
+        >
+          <lucide-icon name="calendar-plus" class="h-5 w-5 md:h-4 md:w-4"></lucide-icon>
+          <span class="text-xs md:text-sm">Novo Agendamento</span>
+        </button>
+  
+        <button 
+          (click)="view.set('list')"
+          [class.bg-red-600]="view() === 'list'"
+          [class.text-white]="view() === 'list'"
+          [class.bg-white]="view() !== 'list'"
+          [class.text-gray-700]="view() !== 'list'"
+          [class.hover:bg-gray-50]="view() !== 'list'"
+          class="flex flex-col md:flex-row items-center justify-center gap-1 md:gap-2 py-3 md:py-2 rounded-lg shadow font-medium"
+        >
+          <lucide-icon name="list" class="h-5 w-5 md:h-4 md:w-4"></lucide-icon>
+          <span class="text-xs md:text-sm">Meus Agendamentos</span>
+        </button>
+
+        <button 
+          (click)="view.set('sobre')"
+          [class.bg-red-600]="view() === 'sobre'"
+          [class.text-white]="view() === 'sobre'"
+          [class.bg-white]="view() !== 'sobre'"
+          [class.text-gray-700]="view() !== 'sobre'"
+          [class.hover:bg-gray-50]="view() !== 'sobre'"
+          class="flex flex-col md:flex-row items-center justify-center gap-1 md:gap-2 py-3 md:py-2 rounded-lg shadow font-medium"
+        >
+          <lucide-icon name="info" class="h-5 w-5 md:h-4 md:w-4"></lucide-icon>
+          <span class="text-xs md:text-sm">Sobre</span>
+        </button>
+      </div>
+    }
+  
+    <div class="mt-4 md:mt-6">
+      @switch (view()) {
+        @case ('create') {
+          <app-booking-form (bookingCreated)="onBookingCreated($event)" />
+        }
+        @case ('list') {
+          <app-booking-list [bookings]="bookingService.currentUserBookings()" />
+        }
+        @case ('sobre') {
+          <div class="bg-white rounded-lg shadow-lg border-t-4 border-red-500 overflow-hidden">
+            <div class="bg-gradient-to-r from-red-50 to-orange-50 p-4 md:p-6">
+              <h2 class="text-red-600 text-lg md:text-xl font-bold">🏁 Informações e Regulamento - Rental Kart Assis</h2>
+              <p class="text-sm text-gray-600 mt-2">Prepare-se para acelerar! Somos um kartódromo focado em grupos e funcionamos exclusivamente com agendamento prévio.</p>
+              <p class="text-sm text-gray-600 mt-1">Confira abaixo todas as informações que você precisa para marcar sua corrida.</p>
+            </div>
+
+            <div class="p-4 md:p-6 space-y-6">
+              <!-- Valor e Duração -->
+              <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+                <h3 class="text-green-800 font-bold text-base mb-3 flex items-center gap-2">
+                  💰 Valor e Duração da Bateria
+                </h3>
+                <div class="space-y-2 text-sm text-green-900">
+                  <p><strong>Valor:</strong> R$ 90,00 por piloto.</p>
+                  <p><strong>Duração:</strong> 20 minutos ou 24 voltas (o que ocorrer primeiro).</p>
+                  <p><strong>Formato:</strong> O tempo de pista pode ser dividido em 2 baterias menores, conforme a preferência do grupo.</p>
+                </div>
+              </div>
+
+              <!-- Requisitos e Regras -->
+              <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                <h3 class="text-blue-800 font-bold text-base mb-3 flex items-center gap-2">
+                  🛡️ Requisitos e Regras de Segurança
+                </h3>
+                <p class="text-sm text-blue-900 mb-3">Para garantir a segurança e diversão de todos, seguimos regras estritas:</p>
+                <div class="space-y-2 text-sm text-blue-900">
+                  <p><strong>Grupos:</strong> É necessário formar um grupo de, no mínimo, 5 pilotos.</p>
+                  <p><strong>Idade Mínima:</strong> 10 anos.</p>
+                  <p><strong>Altura Mínima:</strong> 1.50 m.</p>
+                </div>
+              </div>
+
+              <!-- Proibições -->
+              <div class="bg-red-50 border border-red-200 rounded-lg p-4">
+                <h3 class="text-red-800 font-bold text-base mb-3 flex items-center gap-2">
+                  🚫 Proibições (Itens Obrigatórios de Segurança)
+                </h3>
+                <div class="space-y-2 text-sm text-red-900">
+                  <p><strong>Vestimenta:</strong> É proibido correr de shorts, saias ou vestidos. É obrigatório o uso de calça comprida.</p>
+                  <p><strong>Calçados:</strong> É proibido o uso de sandálias, chinelos ou saltos. É obrigatório o uso de calçado fechado (tênis).</p>
+                  <p><strong>Álcool:</strong> É estritamente proibido pilotar sob efeito de álcool.</p>
+                </div>
+              </div>
+
+              <!-- Como Agendar -->
+              <div class="bg-purple-50 border border-purple-200 rounded-lg p-4">
+                <h3 class="text-purple-800 font-bold text-base mb-3 flex items-center gap-2">
+                  📞 Como Agendar sua Corrida
+                </h3>
+                <div class="space-y-2 text-sm text-purple-900">
+                  <p>Todo agendamento deve ser feito antecipadamente.</p>
+                  <p><strong>Telefone/WhatsApp:</strong> <a href="https://wa.me/5518998093011" target="_blank" class="text-red-600 hover:underline font-semibold">(18) 99809-3011</a> (Falar com André)</p>
+                </div>
+              </div>
+
+              <!-- Política de Agendamento -->
+              <div class="bg-amber-50 border border-amber-200 rounded-lg p-4">
+                <h3 class="text-amber-800 font-bold text-base mb-3 flex items-center gap-2">
+                  📄 Política de Agendamento e Reserva
+                </h3>
+                <p class="text-sm text-amber-900 mb-3">Para confirmar sua reserva, é necessário seguir as condições abaixo:</p>
+                <div class="space-y-3 text-sm text-amber-900">
+                  <div>
+                    <p><strong>Sinal (Caução):</strong> Para garantir o horário, solicitamos um adiantamento de R$ 90,00 (valor de uma locação).</p>
+                  </div>
+                  <div>
+                    <p><strong>Não Comparecimento:</strong> Caso o grupo agendado não compareça, o valor da caução será utilizado para arcar com os custos operacionais (iluminação e fiscais de pista) e não será reembolsado.</p>
+                  </div>
+                  <div>
+                    <p><strong>Grupo Incompleto:</strong> Caso o grupo compareça com menos de 5 pilotos (ex: 4 pilotos), o valor do 5º piloto (ausente) poderá ser dividido entre os participantes presentes para que a bateria ocorra.</p>
+                  </div>
+                  <div>
+                    <p><strong>Chuva:</strong> Em caso de chuva que impossibilite a corrida, o agendamento será remarcado para uma nova data, sem custo adicional.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        }
+        @case ('payment') {
+          @if (currentBooking(); as booking) {
+            <app-payment-form 
+              [booking]="booking" 
+              (paymentComplete)="onPaymentComplete()"
+              (back)="onBackFromPayment()"
+            />
+          }
+        }
+      }
+    </div>
+  </div>

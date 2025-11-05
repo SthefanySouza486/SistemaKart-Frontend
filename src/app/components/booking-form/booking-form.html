@@ -1,0 +1,176 @@
+<div class="shadow-lg border-t-4 border-red-500 rounded-lg overflow-hidden">
+    <div class="bg-gradient-to-r from-red-50 to-orange-50 p-4 md:p-6">
+      <h2 class="text-red-600 text-lg md:text-xl font-bold">🏁 Novo Agendamento</h2>
+      <p class="text-sm text-gray-600">Agende sua corrida no kartódromo</p>
+    </div>
+  
+    <div class="p-4 md:p-6 bg-white">
+      <form (ngSubmit)="onSubmit()" class="space-y-4 md:space-y-5">
+  
+        <div class="flex items-start p-4 rounded-lg bg-yellow-50 text-yellow-800 border border-yellow-200">
+          <lucide-icon name="alert-circle" class="h-4 w-4 mr-3 mt-1 flex-shrink-0"></lucide-icon>
+          <div class="text-sm">
+            <strong>Importante:</strong> Mínimo de 5 pessoas e máximo de 10 pessoas por agendamento.
+            Apenas 1 agendamento por horário disponível.
+          </div>
+        </div>
+  
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="space-y-2">
+            <label for="data" class="text-sm font-medium text-gray-700">Data</label>
+            <div class="relative">
+              <lucide-icon name="calendar" class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400"></lucide-icon>
+              <input
+                id="data"
+                type="date"
+                [(ngModel)]="data"
+                name="data"
+                (ngModelChange)="onDataChange()"
+                class="w-full pl-10 pr-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-red-500"
+                [min]="getToday()"
+                required
+              />
+            </div>
+            @if (data) {
+              <p class="text-sm text-gray-600">
+                {{ getDayName(data) }}
+              </p>
+            }
+          </div>
+  
+          <div class="space-y-2">
+            <label for="horario" class="text-sm font-medium text-gray-700">Horário</label>
+            <div class="relative">
+              <lucide-icon name="clock" class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 z-10"></lucide-icon>
+              <select
+                id="horario"
+                [(ngModel)]="horario"
+                name="horario"
+                [disabled]="!data || availableTimes.length === 0"
+                class="w-full pl-10 pr-4 py-2 border rounded-md appearance-none focus:outline-none focus:ring-2 focus:ring-red-500"
+                required
+              >
+                <option value="" disabled>Selecione um horário</option>
+                @for (time of availableTimes; track time) {
+                  <option 
+                    [value]="time" 
+                    [disabled]="!bookingService.isTimeSlotAvailable(data, time)"
+                    [class.opacity-50]="!bookingService.isTimeSlotAvailable(data, time)"
+                    [class.line-through]="!bookingService.isTimeSlotAvailable(data, time)"
+                  >
+                    {{ time }} 
+                    @if (!bookingService.isTimeSlotAvailable(data, time)) {
+                      <span>(Ocupado)</span>
+                    }
+                  </option>
+                }
+              </select>
+            </div>
+            @if (data && availableTimes.length === 0) {
+              <p class="text-sm text-red-600">
+                Nenhum horário disponível para esta data
+              </p>
+            }
+          </div>
+        </div>
+  
+        @if (data && availableTimes.length > 0) {
+          <div class="bg-orange-50 border border-orange-200 rounded-lg p-3">
+            <p class="text-sm text-orange-900">
+              <strong>Horários disponíveis para {{ getDayName(data) }}:</strong>
+            </p>
+            <p class="text-sm text-orange-700 mt-1">
+              {{ availableTimes.join(', ') }}
+            </p>
+          </div>
+        }
+  
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="space-y-2">
+            <label for="quantidadePessoas" class="text-sm font-medium text-gray-700">Quantidade de Pessoas</label>
+            <div class="relative">
+              <lucide-icon name="users" class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400"></lucide-icon>
+              <input
+                id="quantidadePessoas"
+                type="number"
+                min="5"
+                max="10"
+                [(ngModel)]="quantidadePessoas"
+                name="quantidadePessoas"
+                (ngModelChange)="onQuantidadeChange()"
+                class="w-full pl-10 pr-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-red-500"
+                [class.border-red-500]="quantidadePessoas < 5 || quantidadePessoas > 10"
+                required
+              />
+            </div>
+            <p class="text-sm" [class.text-gray-600]="quantidadePessoas >= 5 && quantidadePessoas <= 10" [class.text-red-600]="quantidadePessoas < 5 || quantidadePessoas > 10">
+              Mín: 5 pessoas | Máx: 10 pessoas
+              @if (quantidadePessoas < 5 || quantidadePessoas > 10) {
+                <span class="font-semibold"> ⚠️ Valor inválido!</span>
+              }
+            </p>
+          </div>
+  
+          <div class="space-y-2">
+            <label for="tipoCorreida" class="text-sm font-medium text-gray-700">Tipo de Corrida</label>
+            <div class="relative">
+              <lucide-icon name="flag" class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 z-10"></lucide-icon>
+              <select 
+                id="tipoCorreida" 
+                [(ngModel)]="tipoCorreida" 
+                name="tipoCorreida"
+                disabled
+                class="w-full pl-10 pr-4 py-2 border rounded-md appearance-none focus:outline-none focus:ring-2 focus:ring-red-500 bg-gray-100 cursor-not-allowed"
+              >
+                <option value="grupo">Grupo</option>
+              </select>
+            </div>
+          </div>
+        </div>
+  
+        <div class="space-y-2">
+          <label for="observacoes" class="text-sm font-medium text-gray-700">Observações (opcional)</label>
+          <textarea
+            id="observacoes"
+            placeholder="Informações adicionais sobre o agendamento..."
+            [(ngModel)]="observacoes"
+            name="observacoes"
+            rows="3"
+            class="w-full px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-red-500"
+          ></textarea>
+        </div>
+  
+        @if (preco > 0) {
+          <div class="bg-amber-50 border border-amber-200 rounded-lg p-4 space-y-3">
+            <div class="flex justify-between items-center">
+              <span class="text-amber-900 font-medium">Valor Total:</span>
+              <span class="text-amber-900 font-bold text-lg">
+                {{ preco | currency:'BRL' }}
+              </span>
+            </div>
+            <p class="text-sm text-amber-700">
+              R$ 90,00 por pessoa × {{ quantidadePessoas }} pessoa(s)
+            </p>
+            <div class="border-t border-amber-300 pt-3">
+              <div class="flex justify-between items-center">
+                <span class="text-amber-800 font-medium">Adiantamento (1 pessoa):</span>
+                <span class="text-amber-800 font-bold text-lg">
+                  {{ adiantamento | currency:'BRL' }}
+                </span>
+              </div>
+              <div class="flex justify-between items-center mt-2">
+                <span class="text-sm text-amber-700">Restante (pagar no local):</span>
+                <span class="text-sm text-amber-700 font-medium">
+                  {{ (preco - adiantamento) | currency:'BRL' }}
+                </span>
+              </div>
+            </div>
+          </div>
+        }
+  
+        <button type="submit" class="w-full bg-gradient-to-r from-red-600 to-orange-600 text-white py-3 rounded-md hover:from-red-700 hover:to-orange-700 font-semibold shadow-lg text-base md:text-lg">
+          🏎️ Prosseguir para Pagamento
+        </button>
+      </form>
+    </div>
+  </div>

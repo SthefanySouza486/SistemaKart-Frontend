@@ -1,0 +1,33 @@
+<header class="bg-gradient-to-r from-red-600 to-orange-500 shadow-lg">
+    <div class="container mx-auto px-4 py-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <img [src]="logoPath" alt="Rental Kart Logo" class="h-10 md:h-12 w-auto drop-shadow-lg" />
+          <div>
+            @if (user(); as u) {
+              <p class="text-sm text-orange-100">
+                {{ u.tipo === 'cliente' ? 'Portal do Cliente' : 'Painel do Gestor' }}
+              </p>
+            }
+          </div>
+        </div>
+  
+        @if (user(); as u) {
+          <div class="flex items-center gap-4">
+            <div class="text-right hidden md:block">
+              <p class="text-sm text-white">{{ u.nome }}</p>
+              <p class="text-xs text-orange-100">{{ u.email }}</p>
+            </div>
+            <button (click)="authService.logout()" class="bg-white text-red-600 hover:bg-orange-50 font-medium px-3 py-2 rounded-md flex items-center gap-2">
+              <lucide-icon name="log-out" class="h-4 w-4"></lucide-icon>
+              Sair
+            </button>
+          </div>
+        }
+      </div>
+    </div>
+  </header>
+  
+  <main class="container mx-auto px-4 py-8">
+    <router-outlet></router-outlet>
+  </main>

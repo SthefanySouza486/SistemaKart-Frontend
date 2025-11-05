@@ -1,0 +1,24 @@
+<div class="min-h-screen flex items-center justify-center p-3 md:p-4 relative overflow-hidden">
+    <div class="absolute inset-0 z-0 page-background" [ngStyle]="{'background-image': 'url(' + backgroundPath + ')', 'background-size': 'cover', 'background-position': 'center', 'background-repeat': 'no-repeat'}"></div>
+    <div class="absolute inset-0 bg-black/50 z-10"></div>
+  
+    <div class="relative z-20 w-full max-w-md">
+      <div class="text-center mb-6 md:mb-8">
+        <div class="flex items-center justify-center gap-3 mb-4">
+          <img 
+            [src]="logoPath" 
+            alt="Rental Kart Logo" 
+            class="h-auto w-auto max-h-24 md:max-h-32 drop-shadow-2xl object-contain"
+          />
+        </div>
+        <h1 class="text-white mb-2 drop-shadow-lg text-xl md:text-2xl font-bold">Sistema de Agendamento</h1>
+        <p class="text-white text-lg md:text-xl drop-shadow-md">Rental Kart</p>
+      </div>
+  
+      @if (showRegister) {
+        <app-register-form (switchToLogin)="onSwitchToLogin()" />
+      } @else {
+        <app-login-form (switchToRegister)="onSwitchToRegister()" />
+      }
+    </div>
+  </div>

@@ -1,0 +1,176 @@
+@if (bookings.length === 0) {
+    <div class="bg-white rounded-lg shadow border p-6">
+      <div class="py-10">
+        <div class="text-center text-gray-500">
+          <lucide-icon name="alert-circle" class="h-12 w-12 mx-auto mb-3 opacity-50"></lucide-icon>
+          <p>Nenhum agendamento encontrado</p>
+        </div>
+      </div>
+    </div>
+  } @else {
+    <div class="space-y-3 md:space-y-4">
+      @for (booking of bookings; track booking.id) {
+        <div class="shadow-lg hover:shadow-xl transition-shadow border-l-4 border-red-500 rounded-r-lg bg-white overflow-hidden">
+          <div class="pb-3 bg-gradient-to-r from-red-50/50 to-orange-50/50 p-4 md:p-6">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex-1 min-w-0">
+                <h3 class="flex flex-col sm:flex-row sm:items-center gap-2 text-base md:text-lg font-bold text-gray-800">
+                  <span class="truncate">
+                    @if(isEmployee) {
+                      {{ booking.userName }}
+                    } @else {
+                      Agendamento #{{ booking.id.slice(-6) }}
+                    }
+                  </span>
+                  <span 
+                    [class]="statusConfig[booking.status].class" 
+                    class="w-fit text-xs font-medium px-2.5 py-0.5 rounded-full border"
+                  >
+                    {{ statusConfig[booking.status].label }}
+                  </span>
+                </h3>
+              </div>
+              <button 
+                (click)="dialogOpenForBookingId = booking.id" 
+                class="h-9 w-9 md:h-8 md:w-8 flex-shrink-0 flex items-center justify-center rounded-full text-gray-400 hover:bg-red-100 hover:text-red-600"
+              >
+                <lucide-icon name="trash-2" class="h-4 w-4"></lucide-icon>
+              </button>
+            </div>
+          </div>
+  
+          <div class="space-y-4 p-4 md:p-6">
+            <div class="grid grid-cols-2 gap-3 md:gap-4">
+              <div class="flex items-center gap-2 text-sm">
+                <lucide-icon name="calendar" class="h-4 w-4 text-gray-500 flex-shrink-0"></lucide-icon>
+                <span class="font-medium text-gray-700">{{ booking.data | date:'dd/MM/yyyy' }}</span>
+              </div>
+              <div class="flex items-center gap-2 text-sm">
+                <lucide-icon name="clock" class="h-4 w-4 text-gray-500 flex-shrink-0"></lucide-icon>
+                <span class="font-medium text-gray-700">{{ booking.horario }}</span>
+              </div>
+              <div class="flex items-center gap-2 text-sm">
+                <lucide-icon name="users" class="h-4 w-4 text-gray-500 flex-shrink-0"></lucide-icon>
+                <span class="font-medium text-gray-700">{{ booking.quantidadePessoas }} pessoa(s)</span>
+              </div>
+              <div class="flex items-center gap-2 text-sm">
+                <lucide-icon name="flag" class="h-4 w-4 text-gray-500 flex-shrink-0"></lucide-icon>
+                <span class="font-medium text-gray-700 capitalize">{{ raceTypeLabels[booking.tipoCorreida] }}</span>
+              </div>
+            </div>
+  
+            @if (isEmployee) {
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-2 pt-2 border-t">
+                <div class="flex items-center gap-2 text-sm text-gray-600 truncate">
+                  <lucide-icon name="mail" class="h-4 w-4 flex-shrink-0"></lucide-icon>
+                  <span class="truncate">{{ booking.userEmail }}</span>
+                </div>
+                <div class="flex items-center gap-2 text-sm text-gray-600">
+                  <lucide-icon name="phone" class="h-4 w-4 flex-shrink-0"></lucide-icon>
+                  <span>{{ booking.userPhone }}</span>
+                </div>
+              </div>
+            }
+  
+            @if (booking.observacoes) {
+              <div class="text-sm text-gray-600 bg-gray-50 p-3 rounded">
+                <p class="text-gray-900 font-medium">Observações:</p>
+                <p class="mt-1 whitespace-pre-wrap">{{ booking.observacoes }}</p>
+              </div>
+            }
+  
+            <div class="bg-gray-50 p-3 rounded border space-y-2">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <lucide-icon name="credit-card" class="h-4 w-4 text-gray-500"></lucide-icon>
+                  <span class="text-sm font-medium text-gray-700">Pagamento:</span>
+                </div>
+                <span 
+                  [class]="paymentStatusConfig[booking.pagamento.status].class" 
+                  class="text-xs font-medium px-2.5 py-0.5 rounded-full border"
+                >
+                  {{ paymentStatusConfig[booking.pagamento.status].label }}
+                </span>
+              </div>
+              <div class="space-y-1">
+                <div class="flex justify-between items-center">
+                  <span class="text-sm text-gray-600">Valor Total:</span>
+                  <span class="text-gray-900 font-medium">
+                    {{ booking.pagamento.valorTotal | currency:'BRL' }}
+                  </span>
+                </div>
+                @if (booking.pagamento.status === 'pago') {
+                  <div class="flex justify-between items-center">
+                    <span class="text-sm text-gray-600">Adiantamento pago:</span>
+                    <span class="text-gray-900 font-medium">
+                      {{ booking.pagamento.valorAdiantamento | currency:'BRL' }}
+                    </span>
+                  </div>
+                  <div class="flex justify-between items-center pt-1 border-t">
+                    <span class="text-sm text-orange-700">Restante (pagar no local):</span>
+                    <span class="text-orange-700 font-medium">
+                      {{ booking.pagamento.valorRestante | currency:'BRL' }}
+                    </span>
+                  </div>
+                } @else {
+                  <div class="flex justify-between items-center">
+                    <span class="text-sm text-gray-600">Adiantamento (pendente):</span>
+                    <span class="text-gray-900 font-medium">
+                      {{ booking.pagamento.valorAdiantamento | currency:'BRL' }}
+                    </span>
+                  </div>
+                }
+              </div>
+            </div>
+  
+            @if (isEmployee && booking.status === 'pendente') {
+              <div class="flex flex-col sm:flex-row gap-2 pt-2 border-t">
+                <button
+                  (click)="handleStatusChange(booking.id, 'confirmado')"
+                  class="flex-1 px-3 py-1.5 text-sm rounded-md bg-green-600 text-white hover:bg-green-700 flex items-center justify-center gap-1"
+                >
+                  <lucide-icon name="check-circle" class="h-4 w-4"></lucide-icon>
+                  Confirmar
+                </button>
+                <button
+                  (click)="handleStatusChange(booking.id, 'cancelado')"
+                  class="flex-1 px-3 py-1.5 text-sm rounded-md bg-red-600 text-white hover:bg-red-700 flex items-center justify-center gap-1"
+                >
+                  <lucide-icon name="x-circle" class="h-4 w-4"></lucide-icon>
+                  Cancelar
+                </button>
+              </div>
+            }
+  
+            @if (isEmployee && booking.status === 'confirmado') {
+              <button
+                (click)="handleStatusChange(booking.id, 'concluido')"
+                class="w-full px-3 py-1.5 text-sm rounded-md bg-gray-600 text-white hover:bg-gray-700 flex items-center justify-center gap-1"
+              >
+                <lucide-icon name="check-circle" class="h-4 w-4"></lucide-icon>
+                Marcar como Concluído
+              </button>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  
+    @if (dialogOpenForBookingId) {
+      <div (click)="dialogOpenForBookingId = null" class="fixed inset-0 bg-black/50 z-40"></div>
+      <div class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 bg-white p-6 rounded-lg shadow-2xl w-full max-w-sm">
+        <h3 class="text-lg font-medium text-gray-900">Excluir agendamento?</h3>
+        <p class="text-sm text-gray-600 mt-2">
+          Esta ação não pode ser desfeita. O agendamento será permanentemente excluído.
+        </p>
+        <div class="flex justify-end gap-3 mt-6">
+          <button (click)="dialogOpenForBookingId = null" class="px-4 py-2 text-sm rounded-md border hover:bg-gray-100">
+            Cancelar
+          </button>
+          <button (click)="handleDelete(dialogOpenForBookingId)" class="px-4 py-2 text-sm rounded-md bg-red-600 text-white hover:bg-red-700">
+            Excluir
+          </button>
+        </div>
+      </div>
+    }
+  }
